@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up - ShopZone</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    .error-msg { color: #dc3545; font-size: 12px; margin-top: 4px; display: none; }
+    .form-control.is-invalid { border-color: #dc3545; }
+    .form-control.is-valid   { border-color: #198754; }
+    .strength-bar { height: 4px; border-radius: 2px; margin-top: 6px; transition: all .3s; }
+  </style>
+</head>
+<body style="background:#f3f3f3;">
+
+<nav class="navbar navbar-dark px-4" style="background:#131921;">
+  <a class="navbar-brand fw-bold fs-4" href="/">Shop<span style="color:#FF9900;">Zone</span></a>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card p-4 shadow-sm">
+        <h3 class="fw-bold mb-4">Create Account</h3>
+        <form method="POST" action="/signup" id="signupForm" novalidate>
+
+          <!-- Full Name -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" id="name" class="form-control"
+              placeholder="Enter your full name">
+            <div class="error-msg" id="name-err">Full name is required</div>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+            <input type="email" name="email" id="email" class="form-control"
+              placeholder="Enter your email">
+            <div class="error-msg" id="email-err">Please enter a valid email address</div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="password" name="password" id="password" class="form-control"
+                placeholder="6 to 10 characters">
+              <button class="btn btn-outline-secondary" type="button"
+                onclick="togglePw('password','eyeIcon1')">
+                <span id="eyeIcon1">👁</span>
+              </button>
+            </div>
+            <div class="strength-bar" id="strengthBar" style="background:#e0e0e0;width:0%"></div>
+            <div class="error-msg" id="pw-err">Password must be 6 to 10 characters</div>
+          </div>
+
+          <!-- Mobile -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Mobile Number <span class="text-danger">*</span></label>
+            <input type="tel" name="phone" id="phone" class="form-control"
+              placeholder="Enter 10-digit mobile number" maxlength="10">
+            <div class="error-msg" id="phone-err">Mobile number must be exactly 10 digits</div>
+          </div>
+
+          <!-- Address -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Delivery Address <span class="text-danger">*</span></label>
+            <input type="text" name="address" id="address" class="form-control"
+              placeholder="Enter your delivery address">
+            <div class="error-msg" id="address-err">Delivery address is required</div>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100 fw-bold mt-2">
+            Create Account
+          </button>
+          <div class="mt-2 text-muted small text-center">
+            <span class="text-danger">*</span> All fields are required
+          </div>
+        </form>
+        <hr>
+        <p class="text-center mb-0">Already have an account? <a href="/login">Login here</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── Toggle password visibility ───────────────────────────────
+function togglePw(inputId, iconId) {
+  const inp  = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    icon.textContent = '👁';
+  }
+}
+
+// ── Password strength bar ────────────────────────────────────
+document.getElementById('password').addEventListener('input', function() {
+  const val = this.value;
+  const bar = document.getElementById('strengthBar');
+  if (val.length === 0) {
+    bar.style.width = '0%'; bar.style.background = '#e0e0e0'; return;
+  }
+  if (val.length < 4) {
+    bar.style.width = '33%'; bar.style.background = '#dc3545'; // red — weak
+  } else if (val.length < 6) {
+    bar.style.width = '60%'; bar.style.background = '#ffc107'; // yellow — medium
+  } else {
+    bar.style.width = '100%'; bar.style.background = '#198754'; // green — good
+  }
+});
+
+// ── Only allow digits in phone field ────────────────────────
+document.getElementById('phone').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '');
+});
+
+// ── Field-level validation helpers ──────────────────────────
+function showError(id, errId) {
+  document.getElementById(id).classList.add('is-invalid');
+  document.getElementById(id).classList.remove('is-valid');
+  document.getElementById(errId).style.display = 'block';
+}
+function showValid(id, errId) {
+  document.getElementById(id).classList.remove('is-invalid');
+  document.getElementById(id).classList.add('is-valid');
+  document.getElementById(errId).style.display = 'none';
+}
+
+// ── Real-time validation on blur ────────────────────────────
+document.getElementById('name').addEventListener('blur', function() {
+  this.value.trim() ? showValid('name','name-err') : showError('name','name-err');
+});
+document.getElementById('email').addEventListener('blur', function() {
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim());
+  ok ? showValid('email','email-err') : showError('email','email-err');
+});
+document.getElementById('password').addEventListener('blur', function() {
+  const l = this.value.length;
+  (l >= 6 && l <= 10) ? showValid('password','pw-err') : showError('password','pw-err');
+});
+document.getElementById('phone').addEventListener('blur', function() {
+  /^\d{10}$/.test(this.value.trim()) ? showValid('phone','phone-err') : showError('phone','phone-err');
+});
+document.getElementById('address').addEventListener('blur', function() {
+  this.value.trim() ? showValid('address','address-err') : showError('address','address-err');
+});
+
+// ── Form submit validation ───────────────────────────────────
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+  let valid = true;
+
+  const name = document.getElementById('name').value.trim();
+  if (!name) { showError('name','name-err'); valid = false; }
+  else showValid('name','name-err');
+
+  const email = document.getElementById('email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email','email-err'); valid = false; }
+  else showValid('email','email-err');
+
+  const pw = document.getElementById('password').value;
+  if (pw.length < 6 || pw.length > 10) { showError('password','pw-err'); valid = false; }
+  else showValid('password','pw-err');
+
+  const phone = document.getElementById('phone').value.trim();
+  if (!/^\d{10}$/.test(phone)) { showError('phone','phone-err'); valid = false; }
+  else showValid('phone','phone-err');
+
+  const address = document.getElementById('address').value.trim();
+  if (!address) { showError('address','address-err'); valid = false; }
+  else showValid('address','address-err');
+
+  if (!valid) {
+    e.preventDefault();
+    // Scroll to first error
+    document.querySelector('.is-invalid')?.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+});
+</script>
+</body>
+</html>

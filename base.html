@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ShopZone{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<nav class="sz-navbar">
+  <div class="sz-nav-top">
+    <a href="/" class="sz-logo">Shop<span>Zone</span></a>
+    <div class="sz-searchbar d-none d-md-flex">
+      <input type="text" placeholder="Search products…"/>
+      <button>🔍</button>
+    </div>
+    <div class="sz-nav-right">
+      {% if user %}
+        <span class="sz-hello d-none d-md-inline">Hello, <strong>{{ user.name.split()[0] }}</strong></span>
+        <a href="/my_orders" class="sz-navbtn">📦 Orders</a>
+        {% if user.email == 'admin@shopzone.com' %}
+          <a href="/admin" class="sz-navbtn sz-navbtn-admin">⚙ Admin</a>
+        {% endif %}
+        <a href="/logout" class="sz-navbtn">Logout</a>
+      {% else %}
+        <a href="/login"  class="sz-navbtn">Sign In</a>
+        <a href="/signup" class="sz-navbtn sz-navbtn-signup">Sign Up</a>
+      {% endif %}
+      <a href="/products" class="sz-cartbtn">🛒 <span class="sz-cart-label">Shop</span></a>
+    </div>
+  </div>
+  <div class="sz-subnav">
+    <a href="/">🏠 Home</a>
+    <a href="/products">📱 Electronics</a>
+    <a href="/products">👗 Fashion</a>
+    <a href="/products">🏠 Home</a>
+    <a href="/products">🧸 Toys</a>
+    <a href="/products" style="color:#febd69">🔥 Deals</a>
+    {% if user %}<a href="/my_orders">📦 My Orders</a>{% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="sz-footer mt-5">
+  <div class="container">
+    <div class="row py-4">
+      <div class="col-6 col-md-3 mb-3">
+        <div class="footer-col-title">Get to Know Us</div>
+        <div class="footer-col-links">Careers<br>About ShopZone<br>Press Releases</div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="footer-col-title">Make Money With Us</div>
+        <div class="footer-col-links">Sell on ShopZone<br>Become Affiliate<br>Advertise</div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="footer-col-title">Let Us Help You</div>
+        <div class="footer-col-links">Your Account<br>Returns Centre<br>Track Package</div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="footer-col-title">Connect With Us</div>
+        <div class="footer-col-links">📘 Facebook<br>🐦 Twitter<br>📸 Instagram</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 ShopZone | All Rights Reserved
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

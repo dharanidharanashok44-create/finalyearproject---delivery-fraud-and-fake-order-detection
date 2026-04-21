@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Status - ShopZone</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body style="background:#f3f3f3;">
+
+<nav class="navbar navbar-dark px-4" style="background:#131921;">
+  <a class="navbar-brand fw-bold fs-4" href="/">Shop<span style="color:#FF9900;">Zone</span></a>
+  <a href="/my_orders" class="btn btn-outline-light btn-sm">My Orders</a>
+</nav>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+
+      <!-- SUCCESS BANNER -->
+      <div class="card border-success p-4 text-center mb-3">
+        <div style="font-size:4rem;">🎉</div>
+        <h3 class="fw-bold text-success mt-2">Order Placed Successfully!</h3>
+        <p class="text-muted mt-2">
+          Thank you for shopping with ShopZone!<br>
+          Your order has been confirmed and will be delivered soon.
+        </p>
+      </div>
+
+      <!-- ORDER DETAILS -->
+      <div class="card p-3 mb-3">
+        <h5 class="fw-bold mb-3">📦 Order Details</h5>
+        <table class="table table-bordered">
+          <tr>
+            <td class="fw-bold">Order ID</td>
+            <td>#SZ{{ '%05d' % order_id }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold">Product</td>
+            <td>{{ product_name }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold">Order Value</td>
+            <td class="text-danger fw-bold">₹{{ "{:,}".format(order_value) }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold">Payment Method</td>
+            <td>{{ payment_label }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold">Status</td>
+            <td><span class="badge bg-success">Confirmed</span></td>
+          </tr>
+          <tr>
+            <td class="fw-bold">Delivery Address</td>
+            <td>{{ user.address or 'Default Address' }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- CANCEL ORDER -->
+      <div class="card p-3 mb-3">
+        <h5 class="fw-bold">Cancel Order</h5>
+        <p class="text-muted small">You can cancel this order before it is dispatched.</p>
+        <form method="POST" action="/cancel_order/{{ order_id }}"
+              onsubmit="return confirm('Are you sure you want to cancel this order?')">
+          <button type="submit" class="btn btn-outline-danger btn-sm">
+            ✕ Cancel This Order
+          </button>
+        </form>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="d-flex gap-3 mt-3">
+        <a href="/my_orders" class="btn btn-warning flex-grow-1 fw-bold">
+          📦 View My Orders
+        </a>
+        <a href="/products" class="btn btn-outline-secondary flex-grow-1">
+          Continue Shopping
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="mt-5" style="background:#131921; color:white; text-align:center; padding:20px;">
+  <p class="mb-0">© 2025 ShopZone | BCA Final Year Project</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

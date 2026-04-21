@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - ShopZone</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    .error-msg { color: #dc3545; font-size: 12px; margin-top: 4px; display: none; }
+    .form-control.is-invalid { border-color: #dc3545; }
+    .form-control.is-valid   { border-color: #198754; }
+  </style>
+</head>
+<body style="background:#f3f3f3;">
+
+<nav class="navbar navbar-dark px-4" style="background:#131921;">
+  <a class="navbar-brand fw-bold fs-4" href="/">Shop<span style="color:#FF9900;">Zone</span></a>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card p-4 shadow-sm">
+
+        <h3 class="fw-bold mb-3 text-center">Sign In to ShopZone</h3>
+
+        <!-- LOGIN TYPE SELECTOR -->
+        <div class="d-flex gap-2 mb-4">
+          <button class="btn w-50 fw-bold" id="btn-customer"
+            style="background:#FF9900; color:white;"
+            onclick="selectRole('customer')">
+            🛒 Customer Login
+          </button>
+          <button class="btn w-50 fw-bold" id="btn-admin"
+            style="background:white; color:#333; border:2px solid #ccc;"
+            onclick="selectRole('admin')">
+            ⚙ Admin Login
+          </button>
+        </div>
+
+        <!-- CUSTOMER LOGIN FORM -->
+        <div id="customer-form">
+          <div class="alert alert-warning small">
+            <strong>Demo Customer:</strong><br>
+            Email: <code>******@mail.com</code> / Password: <code>******</code><br>
+            (Sign up first if no account)
+          </div>
+          <form method="POST" action="/login" id="customerForm" novalidate>
+            <input type="hidden" name="role" value="customer">
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" id="c-email" class="form-control"
+                placeholder="Enter your email">
+              <div class="error-msg" id="c-email-err">Please enter a valid email address</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="password" name="password" id="c-password" class="form-control"
+                  placeholder="Enter your password">
+                <button class="btn btn-outline-secondary" type="button"
+                  onclick="togglePw('c-password','eye1')">
+                  <span id="eye1">👁</span>
+                </button>
+              </div>
+              <div class="error-msg" id="c-pw-err">Password is required</div>
+            </div>
+
+            <button type="submit" class="btn w-100 fw-bold text-white" style="background:#FF9900;">
+              🛒 Login as Customer
+            </button>
+            <div class="mt-2 text-muted small text-center">
+              <span class="text-danger">*</span> All fields are required
+            </div>
+          </form>
+          <hr>
+          <p class="text-center mb-0 small">New customer? <a href="/signup">Create account</a></p>
+        </div>
+
+        <!-- ADMIN LOGIN FORM -->
+        <div id="admin-form" style="display:none;">
+          <div class="alert alert-dark small">
+            <strong>Admin Credentials:</strong><br>
+            Email: <code></code> / Password: <code></code>
+          </div>
+          <form method="POST" action="/login" id="adminForm" novalidate>
+            <input type="hidden" name="role" value="admin">
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Admin Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" id="a-email" class="form-control"
+                placeholder="admin@shopzone.com">
+              <div class="error-msg" id="a-email-err">Please enter a valid email address</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Admin Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="password" name="password" id="a-password" class="form-control"
+                  placeholder="Enter admin password">
+                <button class="btn btn-outline-secondary" type="button"
+                  onclick="togglePw('a-password','eye2')">
+                  <span id="eye2">👁</span>
+                </button>
+              </div>
+              <div class="error-msg" id="a-pw-err">Password is required</div>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 fw-bold">
+              ⚙ Login as Admin
+            </button>
+            <div class="mt-2 text-muted small text-center">
+              <span class="text-danger">*</span> All fields are required
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── Toggle password visibility ───────────────────────────────
+function togglePw(inputId, iconId) {
+  const inp  = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    icon.textContent = '👁';
+  }
+}
+
+// ── Role switcher ────────────────────────────────────────────
+function selectRole(role) {
+  if (role === 'customer') {
+    document.getElementById('customer-form').style.display = 'block';
+    document.getElementById('admin-form').style.display    = 'none';
+    document.getElementById('btn-customer').style.background = '#FF9900';
+    document.getElementById('btn-customer').style.color      = 'white';
+    document.getElementById('btn-customer').style.border     = 'none';
+    document.getElementById('btn-admin').style.background    = 'white';
+    document.getElementById('btn-admin').style.color         = '#333';
+    document.getElementById('btn-admin').style.border        = '2px solid #ccc';
+  } else {
+    document.getElementById('admin-form').style.display    = 'block';
+    document.getElementById('customer-form').style.display = 'none';
+    document.getElementById('btn-admin').style.background  = '#343a40';
+    document.getElementById('btn-admin').style.color       = 'white';
+    document.getElementById('btn-admin').style.border      = 'none';
+    document.getElementById('btn-customer').style.background = 'white';
+    document.getElementById('btn-customer').style.color      = '#333';
+    document.getElementById('btn-customer').style.border     = '2px solid #ccc';
+  }
+}
+
+// ── Validation helpers ───────────────────────────────────────
+function showError(id, errId) {
+  document.getElementById(id).classList.add('is-invalid');
+  document.getElementById(id).classList.remove('is-valid');
+  document.getElementById(errId).style.display = 'block';
+}
+function showValid(id, errId) {
+  document.getElementById(id).classList.remove('is-invalid');
+  document.getElementById(id).classList.add('is-valid');
+  document.getElementById(errId).style.display = 'none';
+}
+function validateLoginForm(emailId, emailErrId, pwId, pwErrId) {
+  let valid = true;
+  const email = document.getElementById(emailId).value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError(emailId, emailErrId); valid = false;
+  } else showValid(emailId, emailErrId);
+
+  const pw = document.getElementById(pwId).value;
+  if (!pw) {
+    showError(pwId, pwErrId); valid = false;
+  } else showValid(pwId, pwErrId);
+
+  return valid;
+}
+
+// ── Real-time blur validation ────────────────────────────────
+['c-email','a-email'].forEach(id => {
+  document.getElementById(id)?.addEventListener('blur', function() {
+    const errId = id === 'c-email' ? 'c-email-err' : 'a-email-err';
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim())
+      ? showValid(id, errId) : showError(id, errId);
+  });
+});
+['c-password','a-password'].forEach(id => {
+  document.getElementById(id)?.addEventListener('blur', function() {
+    const errId = id === 'c-password' ? 'c-pw-err' : 'a-pw-err';
+    this.value ? showValid(id, errId) : showError(id, errId);
+  });
+});
+
+// ── Customer form submit ─────────────────────────────────────
+document.getElementById('customerForm').addEventListener('submit', function(e) {
+  if (!validateLoginForm('c-email','c-email-err','c-password','c-pw-err')) {
+    e.preventDefault();
+  }
+});
+
+// ── Admin form submit ────────────────────────────────────────
+document.getElementById('adminForm').addEventListener('submit', function(e) {
+  if (!validateLoginForm('a-email','a-email-err','a-password','a-pw-err')) {
+    e.preventDefault();
+  }
+});
+</script>
+</body>
+</html>

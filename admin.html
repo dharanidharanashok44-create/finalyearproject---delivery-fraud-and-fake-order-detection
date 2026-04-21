@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin - ShopZone</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    body { background:#0d1117; color:#e6edf3; }
+    .navbar { background:#161b22 !important; }
+    .card  { background:#161b22; border:1px solid #30363d; color:#e6edf3; }
+    table  { color:#e6edf3; }
+    th     { background:#1c2128; color:#8b949e; white-space:nowrap; }
+    td     { white-space:nowrap; vertical-align:middle; }
+    tr:hover td { background:#1c2128; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark px-4">
+  <a class="navbar-brand fw-bold fs-4" href="/">⚙ ShopZone Admin</a>
+  <div>
+    <span class="badge bg-success me-3">● LIVE</span>
+    <a href="/" class="btn btn-outline-light btn-sm">Back to Store</a>
+  </div>
+</nav>
+
+<div class="container-fluid mt-4 px-4">
+  <h4 class="fw-bold mb-4">Fraud Detection Dashboard</h4>
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        <h3 class="fw-bold text-primary">{{ total }}</h3>
+        <p class="small mb-0">Total Orders</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        <h3 class="fw-bold text-danger">{{ fraud }}</h3>
+        <p class="small mb-0">🚨 Fraud</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        <h3 class="fw-bold text-success">{{ genuine }}</h3>
+        <p class="small mb-0">✅ Genuine</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        <h3 class="fw-bold text-warning">{{ cancelled }}</h3>
+        <p class="small mb-0">Cancelled</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        {% if total > 0 %}
+        <h3 class="fw-bold text-danger">
+          {{ "%.0f"|format((fraud/total)*100) }}%
+        </h3>
+        {% else %}
+        <h3 class="fw-bold text-danger">0%</h3>
+        {% endif %}
+        <p class="small mb-0">Fraud Rate</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card p-3 text-center">
+        <h3 class="fw-bold text-warning" style="font-size:1.2rem;">
+          ₹{{ "{:,}".format(revenue) }}
+        </h3>
+        <p class="small mb-0">Revenue</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BUTTONS -->
+  <div class="mb-3">
+    <button class="btn btn-warning btn-sm me-2"
+      onclick="filterTable('all')">ALL</button>
+    <button class="btn btn-danger btn-sm me-2"
+      onclick="filterTable('fraud')">🚨 FRAUD</button>
+    <button class="btn btn-success btn-sm me-2"
+      onclick="filterTable('genuine')">✅ GENUINE</button>
+    <button class="btn btn-secondary btn-sm"
+      onclick="filterTable('cancelled')">✕ CANCELLED</button>
+  </div>
+
+  <!-- ORDERS TABLE -->
+  <div class="table-responsive">
+    <table class="table table-dark table-bordered table-hover"
+           id="fraudTable">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Order Date</th>
+          <th>Customer</th>
+          <th>Phone Number</th>
+          <th>Product</th>
+          <th>Delivery Address</th>
+          <th>Order Value</th>
+          <th>Payment Type</th>
+          <th>Cancellation Count</th>
+          <th>Order Frequency</th>
+          <th>Address Repetition</th>
+          <th>Status</th>
+          <th>Fraud Probability</th>
+          <th>Fraud Label</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr data-fraud="{{ o['fraud_prediction'] }}"
+            data-status="{{ o['status'].lower() }}">
+
+          <!-- Order ID -->
+          <td>
+            <code style="color:#58a6ff;">
+              #SZ{{ '%05d' % o['id'] }}
+            </code>
+          </td>
+
+          <!-- Order Date -->
+          <td>
+            <div style="color:#e6edf3; font-weight:600;">
+              {{ o['created_at'][:10] }}
+            </div>
+            <div style="font-size:11px; color:#8b949e;">
+              {{ o['created_at'][11:16] }}
+            </div>
+          </td>
+
+          <!-- Customer -->
+          <td>
+            <div style="font-weight:600;">
+              {{ o['user_name'] }}
+            </div>
+            <div style="font-size:11px; color:#8b949e;">
+              {{ o['user_email'] }}
+            </div>
+          </td>
+
+          <!-- Phone Number -->
+          <td>
+            <div style="color:#58a6ff; font-weight:600;">
+              📞 {{ o['user_phone'] or 'Not provided' }}
+            </div>
+          </td>
+
+          <!-- Product -->
+          <td>{{ o['product_name'] }}</td>
+
+          <!-- Delivery Address -->
+          <td>
+            <div style="color:#e6edf3;
+              max-width:180px;
+              white-space:normal;
+              font-size:12px;">
+              📍 {{ o['address'] }}
+            </div>
+          </td>
+
+          <!-- Order Value -->
+          <td style="font-weight:800; color:#FF9900;">
+            ₹{{ "{:,}".format(o['order_value']) }}
+          </td>
+
+          <!-- Payment Type -->
+          <td>
+            {% if o['payment_label'] == 'COD' %}
+              <span class="badge bg-warning text-dark">
+                COD
+              </span>
+            {% else %}
+              <span class="badge bg-info text-dark">
+                Online
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Cancellation Count -->
+          <td class="text-center fw-bold
+            {% if o['cancellation_count'] >= 7 %}text-danger
+            {% elif o['cancellation_count'] >= 3 %}text-warning
+            {% else %}text-success{% endif %}">
+            {{ o['cancellation_count'] }}
+          </td>
+
+          <!-- Order Frequency -->
+          <td class="text-center fw-bold
+            {% if o['order_frequency'] >= 7 %}text-danger
+            {% else %}text-light{% endif %}">
+            {{ o['order_frequency'] }}
+          </td>
+
+          <!-- Address Repetition -->
+          <td class="text-center">
+            {% if o['address_repetition'] == 1 %}
+              <span style="color:#d2993a; font-weight:700;">
+                ⚠ Yes
+              </span>
+            {% else %}
+              <span style="color:#3fb950; font-weight:600;">
+                ✓ No
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Status -->
+          <td>
+            {% if o['status'] == 'Confirmed' %}
+              <span class="badge bg-success">Confirmed</span>
+            {% elif o['status'] == 'Cancelled' %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% else %}
+              <span class="badge bg-secondary">
+                {{ o['status'] }}
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Fraud Probability -->
+          <td class="fw-bold
+            {% if o['fraud_prediction'] == 1 %}text-danger
+            {% else %}text-success{% endif %}">
+            {{ o['fraud_probability'] }}%
+          </td>
+
+          <!-- Fraud Label -->
+          <td>
+            {% if o['fraud_prediction'] == 1 %}
+              <span class="badge bg-danger">🚨 FRAUD</span>
+            {% else %}
+              <span class="badge bg-success">✅ GENUINE</span>
+            {% endif %}
+          </td>
+
+        </tr>
+        {% endfor %}
+
+        {% if not orders %}
+        <tr>
+          <td colspan="14" class="text-center text-muted p-5">
+            No orders yet.
+          </td>
+        </tr>
+        {% endif %}
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="mt-3 mb-5"
+    style="font-size:11px; color:#484f58;">
+    📌 Cancellation Count:
+    <span class="text-danger">Red = 7+</span> |
+    <span class="text-warning">Yellow = 3-6</span> |
+    <span class="text-success">Green = 0-2</span>
+    &nbsp;&nbsp;
+    📌 ML Model: Random Forest |
+    Trained on 1500 records
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function filterTable(type) {
+  document.querySelectorAll('#fraudTable tbody tr').forEach(row => {
+    let show = false;
+    if (type === 'all')       show = true;
+    if (type === 'fraud')     show = (row.dataset.fraud === '1');
+    if (type === 'genuine')   show = (row.dataset.fraud === '0');
+    if (type === 'cancelled') show = (row.dataset.status === 'cancelled');
+    row.style.display = show ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
